@@ -1,6 +1,9 @@
 import { COLOURS, grain, pixelTable } from "./colours.js";
 import { clear, copyGrains, createWorld, pour, step } from "./sand.js";
 
+// Inside another page the link back home is already around it.
+if (window.top !== window.self) document.documentElement.classList.add("framed");
+
 const STEPS_PER_SECOND = 120;
 const POUR_RADIUS = 3;
 const POUR_PER_STEP = 5;

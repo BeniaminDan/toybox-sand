@@ -47,6 +47,10 @@ body {
     backdrop-filter: blur(6px);
 }
 
+.framed .home {
+    display: none;
+}
+
 .home:hover {
     text-decoration: underline;
 }
