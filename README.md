@@ -19,7 +19,7 @@ Pour coloured sand and build striped dunes.
 - **Pick a colour** at the bottom, or the rainbow to cycle through them all.
 - **Empty** clears the screen.
 
-On a keyboard: <kbd>1</kbd>–<kbd>7</kbd> pick a colour, <kbd>0</kbd> or <kbd>R</kbd> is rainbow, <kbd>Backspace</kbd> empties.
+On a keyboard: <kbd>1</kbd>–<kbd>7</kbd> pick a colour, <kbd>0</kbd> or <kbd>R</kbd> is rainbow, <kbd>Backspace</kbd> empties. The link button copies a link with your colour picked.
 
 ## How it works
 
@@ -27,9 +27,10 @@ The screen is a grid of tiny grains. Each grain falls down, or slides to the sid
 
 ## Run it on your computer
 
-You need [Node.js](https://nodejs.org). No build step, no dependencies.
+You need [Node.js](https://nodejs.org). No build step. The only dependency is the shared toolbar, [toybox-kit](https://github.com/BeniaminDan/toybox-kit).
 
 ```sh
+npm install # once, copies the toolbar into public/vendor/
 npm start   # serves public/ at http://localhost:3000
 npm test
 ```

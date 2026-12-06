@@ -10,6 +10,8 @@ export const COLOURS = [
 
 export const BACKGROUND = "#231a1d";
 
+export const RAINBOW = `conic-gradient(${[...COLOURS.slice(0, -1), COLOURS[0]].map((c) => c.hex).join(", ")})`;
+
 const SHADES = [0.84, 0.93, 1, 1.08];
 
 export function grain(colourIndex, random = Math.random) {
