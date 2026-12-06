@@ -1,8 +1,6 @@
-import { COLOURS, grain, pixelTable } from "./colours.js";
+import { createToybar } from "../vendor/toybar/index.js";
+import { COLOURS, RAINBOW, grain, pixelTable } from "./colours.js";
 import { clear, copyGrains, createWorld, pour, step } from "./sand.js";
-
-// Inside another page the link back home is already around it.
-if (window.top !== window.self) document.documentElement.classList.add("framed");
 
 const STEPS_PER_SECOND = 120;
 const POUR_RADIUS = 3;
@@ -12,8 +10,6 @@ const DEMO_STOPS_AT = 0.3; // share of the screen filled
 
 const canvas = document.getElementById("sand");
 const ctx = canvas.getContext("2d");
-const hint = document.getElementById("hint");
-const swatches = document.getElementById("swatches");
 const pixels = pixelTable();
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -72,10 +68,7 @@ canvas.addEventListener("pointerdown", (event) => {
     canvas.setPointerCapture(event.pointerId);
     const { x, y } = toCells(event);
     pointers.set(event.pointerId, { x, y, lastX: x, lastY: y });
-    if (!touched) {
-        touched = true;
-        hint.classList.add("gone");
-    }
+    touched = true;
 });
 
 canvas.addEventListener("pointermove", (event) => {
@@ -110,41 +103,40 @@ function pourDemo() {
     pour(world, x, world.rows * 0.06, 2, 3, pickGrain);
 }
 
-function choose(index) {
-    chosen = index;
-    for (const button of swatches.querySelectorAll("[data-colour]")) {
-        button.setAttribute("aria-pressed", String(Number(button.dataset.colour) === index));
-    }
-}
-
-for (const [i, c] of COLOURS.entries()) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "swatch";
-    button.dataset.colour = String(i);
-    button.title = c.name;
-    button.setAttribute("aria-label", c.name);
-    button.setAttribute("aria-pressed", "false");
-    button.style.setProperty("--c", c.hex); // CSP blocks inline style attributes
-    swatches.append(button);
-}
-swatches.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-colour]");
-    if (button) choose(Number(button.dataset.colour));
+const bar = createToybar(document.body, {
+    name: "Sand",
+    hint: "Hold and drag to **pour sand**",
+    help: ["Hold and drag to pour sand.", "Pick a colour, or the rainbow to cycle through them all."],
+    url: "https://sand.beniamindan.com/",
+    backdrop: canvas,
+    size: "large",
+    remember: true,
+    readAddress: true,
+    system: ["home", "help", "fullscreen", "share"],
+    items: [
+        {
+            type: "swatches",
+            id: "colour",
+            label: "Colour",
+            value: "rainbow",
+            colours: [{ value: "rainbow", label: "Rainbow", paint: RAINBOW, key: ["0", "r"] }, ...COLOURS.map((c) => ({ value: c.hex, label: c.name }))],
+        },
+        { type: "sep" },
+        { type: "action", id: "empty", label: "Empty", key: ["Backspace", "Delete"] },
+    ],
 });
+
+function choose(value) {
+    chosen = COLOURS.findIndex((c) => c.hex === value);
+}
 
 function empty() {
     clear(world);
     grains = 0;
 }
-document.getElementById("empty").addEventListener("click", empty);
 
-addEventListener("keydown", (event) => {
-    if (event.target.closest("input, textarea") || event.metaKey || event.ctrlKey) return;
-    if (event.key === "Backspace" || event.key === "Delete") empty();
-    else if (event.key === "0" || event.key.toLowerCase() === "r") choose(-1);
-    else if (Number(event.key) >= 1 && Number(event.key) <= COLOURS.length) choose(Number(event.key) - 1);
-});
+bar.on("colour", choose);
+bar.on("empty", empty);
 
 function draw() {
     const { cells } = world;
@@ -175,5 +167,5 @@ function frame(now) {
 
 addEventListener("resize", fit);
 fit();
-choose(-1);
+choose(bar.get("colour"));
 requestAnimationFrame(frame);

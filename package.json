@@ -4,7 +4,11 @@
   "description": "Pour coloured sand and build striped dunes.",
   "type": "module",
   "scripts": {
+    "postinstall": "node -e \"require('fs').cpSync('node_modules/toybox-kit/src', 'public/vendor/toybar', { recursive: true })\"",
     "start": "npx serve public",
     "test": "node --test"
+  },
+  "dependencies": {
+    "toybox-kit": "github:BeniaminDan/toybox-kit#v0.1.0"
   }
 }
