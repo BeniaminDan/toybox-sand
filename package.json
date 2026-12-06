@@ -9,6 +9,6 @@
     "test": "node --test"
   },
   "dependencies": {
-    "toybox-kit": "github:BeniaminDan/toybox-kit#v0.1.0"
+    "toybox-kit": "github:BeniaminDan/toybox-kit#v0.1.1"
   }
 }
